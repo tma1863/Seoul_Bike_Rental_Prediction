@@ -1,0 +1,11 @@
+# conda create -n myenv python=3.10
+# conda activate myenv
+# pip install -r requirements.txt
+
+numpy==1.26.1
+pandas==2.3.2
+matplotlib==3.7.2
+seaborn==0.13.2
+scipy>=1.10.1         # for numerical routines
+statsmodels>=0.14.0   # for statistical modeling / advanced seaborn plots
+scikit-learn==1.3.2
