@@ -24,13 +24,13 @@ class ForwardStepwiseSelector:
         model = sm.OLS(y, X_df).fit()
         return model
 
-    def _rss(self, model):
+    def _rss(self, model) -> float:
         """
         Calculate the RSS for a given model.
         """
         return np.sum(model.resid ** 2)
 
-    def select(self, X, y):
+    def select(self, X, y) -> list[list[str]]:
         """
         Perform greedy forward stepwise selection on X/y.
         Returns:

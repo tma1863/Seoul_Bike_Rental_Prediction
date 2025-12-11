@@ -1,10 +1,11 @@
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, FunctionTransformer
 import pandas as pd
-
+import numpy as np
+from typing import cast # force type checking
+from typing import Optional
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, FunctionTransformer
-import pandas as pd
 
 class DataPreprocessor:
     """
@@ -17,9 +18,9 @@ class DataPreprocessor:
         self.categorical_features = categorical_features
         self.drop_first = drop_first
         self.scale_numeric = scale_numeric
-        self.preprocessor = None
+        self.preprocessor: Optional[ColumnTransformer] = None
 
-    def build(self, selected_predictors=None):
+    def build(self, selected_predictors=None) -> ColumnTransformer:
         """
         Create the ColumnTransformer for the selected predictors only.
         The transformer will scale numeric selected predictors and one-hot encode selected categorical predictors.
@@ -36,14 +37,22 @@ class DataPreprocessor:
         self.preprocessor = ColumnTransformer(transformers, remainder="drop")
         return self.preprocessor
 
-    def fit_transform(self, X_train):
-        return self.preprocessor.fit_transform(X_train)
+    def fit_transform(self, X_train) -> np.ndarray:
+        if self.preprocessor is None:
+            raise ValueError("Preprocessor has not been built. Call build() first.")
+        result = self.preprocessor.fit_transform(X_train)
+        return cast(np.ndarray, result)
 
-    def transform(self, X_test):
-        return self.preprocessor.transform(X_test)
+    def transform(self, X_test) -> np.ndarray:
+        if self.preprocessor is None:
+            raise ValueError("Preprocessor has not been built. Call build() first.")
+        result = self.preprocessor.transform(X_test)
+        return cast(np.ndarray, result)
 
-    def get_feature_names(self):
+    def get_feature_names(self) -> np.ndarray:
         """
-        This is sklearn methos, it provides the list of the new, resulting feature names so you can easily associate the processed data array with its corresponding labels.
+        This is sklearn method, it provides the list of the new, resulting feature names so you can easily associate the processed data array with its corresponding labels.
         """
+        if self.preprocessor is None:
+            raise ValueError("Preprocessor has not been built. Call build() first.")
         return self.preprocessor.get_feature_names_out()
